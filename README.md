@@ -1,196 +1,182 @@
-# Pack GTX10 pour GTX 1080 Ti
+# GTX10 pack for the GTX 1080 Ti
 
-*[English](README.en.md)*
+*[Français](README.fr.md)*
 
-Fork de [cicicitroen/pascal-gtx10](https://github.com/cicicitroen/pascal-gtx10), le pack qui rend le jeu jouable avec [larp](https://github.com/larpcity/larp) sur les cartes NVIDIA GTX 10. Ce fork est consacré à la **GTX 1080 Ti** : réglages mesurés sur cette carte, et ce qui les accompagne.
+Fork of [cicicitroen/pascal-gtx10](https://github.com/cicicitroen/pascal-gtx10), the pack that makes the game playable with [larp](https://github.com/larpcity/larp) on NVIDIA GTX 10 cards. This fork is about the **GTX 1080 Ti**: settings measured on that card, and what goes with them.
 
-## Installer
+## Install
 
-**Paquet prêt à l'emploi, v1.1** (larp 1.3.1, le patch GTX10, les ombres lointaines « optimisées », les réglages repris de VODKA, le lanceur et le reste) : dans les [Releases de ce fork](../../releases), avec ses SHA-256. Il se pose sur larp **1.3.1** ; la page de la release donne le pas à pas. Fabriqué depuis `main` par `outils/paquet.ps1`, mesuré seulement sur une GTX 1080 Ti. La v1.0 (larp 1.3.0) reste dans les Releases.
+**Ready-to-use package, v1.1** (larp 1.3.1, the GTX10 patch, "optimized" far shadows, the settings taken from VODKA, the launcher and the rest): in this fork's [Releases](../../releases), with its SHA-256. It goes on top of larp **1.3.1**; the release page gives the steps. Built from `main` by `outils/paquet.ps1`, measured on a GTX 1080 Ti only. v1.0 (larp 1.3.0) stays in the Releases.
 
-Il s'installe en trois gestes : [pas à pas plus bas](#installer-pas-à-pas) ; depuis la v1.0, voir [la mise à jour](#mettre-à-jour-depuis-la-v10). Avec le pack d'origine, on peut aussi n'en prendre qu'une partie :
-- **Réglages conseillés seuls** ([plus bas](#réglages-conseillés-sur-gtx-1080-ti)) : `GTX10_OMBRES=far`, `LARP_REFLEX` et `LARP_ONE_QUEUE` marchent déjà avec le pack d'origine v1.2. Rien à compiler : ajouter les lignes à `config-gtx10.cmd`.
-- **Lanceur** (manette, netteté) : remplacer `C:\Larp\Jouer-GTX10.cmd` par [`jeu/Jouer-GTX10.cmd`](jeu/Jouer-GTX10.cmd), puis supprimer `config-gtx10.cmd` pour que le lanceur repose ses questions. Il allume des réglages que seul l'exe de ce fork connaît ; un exe qui ne les connaît pas les ignore.
-- **larp 1.3.1 et le reste** : compiler (`outils/compiler-larp.ps1`, `outils/compiler-meshemu.ps1`, voir [docs/COMPILER.md](docs/COMPILER.md)), puis remplacer `bin\larp.exe`, `bin\d3d12.dll` **et le dossier `bin\shader-replace`** (refait par la compilation dans `larp\target\shader-replace` : celui d'un autre exe fait refuser des programmes du jeu). `outils/paquet.ps1` rassemble le tout. Il faut Rust, les Build Tools C++ de Visual Studio et un DXC récent (Windows SDK 10.0.22621 ou plus ; un SDK plus ancien refuse le HLSL 2021 : poser alors `$env:DXC` vers un [DXC](https://github.com/microsoft/DirectXShaderCompiler/releases) récent). Au premier lancement, larp retraduit ses shaders, puis compile de nouveau ses pipelines (larp 1.3.1 a changé leur format).
+It installs in three steps: [step by step below](#install-step-by-step); from v1.0, see [updating](#updating-from-v10). With the original pack, you can also take only part of it:
+- **Recommended settings only** ([below](#recommended-settings-on-a-gtx-1080-ti)): `GTX10_OMBRES=far`, `LARP_REFLEX` and `LARP_ONE_QUEUE` already work with the original pack v1.2. Nothing to build: add the lines to `config-gtx10.cmd`.
+- **Launcher** (gamepad, sharpening): replace `C:\Larp\Jouer-GTX10.cmd` with [`jeu/Jouer-GTX10.cmd`](jeu/Jouer-GTX10.cmd), then delete `config-gtx10.cmd` so the launcher asks its questions again. It turns on settings only this fork's exe knows; an exe that does not know them ignores them.
+- **larp 1.3.1 and the rest**: build (`outils/compiler-larp.ps1`, `outils/compiler-meshemu.ps1`, see [docs/COMPILER.md](docs/COMPILER.md)), then replace `bin\larp.exe`, `bin\d3d12.dll` **and the `bin\shader-replace` folder** (rebuilt by the build in `larp\target\shader-replace`: another exe's folder makes some game programs refused). `outils/paquet.ps1` gathers it all. You need Rust, the Visual Studio C++ Build Tools and a recent DXC (Windows SDK 10.0.22621 or later; an older SDK rejects HLSL 2021: then point `$env:DXC` to a recent [DXC](https://github.com/microsoft/DirectXShaderCompiler/releases)). On first start larp translates its shaders again, then compiles its pipelines again (larp 1.3.1 changed their format).
 
-## Ce que ce fork ajoute
+## What this fork adds
 
-Tout est dans la branche `main`. Depuis la v1.1, **tout ce qui suit est allumé par défaut** par le lanceur, sauf mention ; chaque réglage se coupe par une ligne dans `config-gtx10.cmd`, donnée en commentaire dans [`jeu/Jouer-GTX10.cmd`](jeu/Jouer-GTX10.cmd) (et [plus bas](#couper-un-réglage)).
+Everything is in the `main` branch. Since v1.1, **everything below is on by default** in the launcher, unless stated; each setting is turned off by one line in `config-gtx10.cmd`, given as a comment in [`jeu/Jouer-GTX10.cmd`](jeu/Jouer-GTX10.cmd) (and [below](#turning-a-setting-off)).
 
-**Lanceur**
-- **Manette** : le lanceur demande « Clavier-souris ou Manette » ; avec la manette, ce sont ses boutons qui s'affichent à l'écran (proposé au pack d'origine).
-- **Netteté de FSR** : `GTX10_NETTETE=0.2` (de `off` à `1`, 0.5 par défaut) pour une image plus douce (proposé au pack d'origine).
+**Launcher**
+- **Gamepad**: the launcher asks "Keyboard and mouse or Gamepad"; with the gamepad, its buttons are shown on screen (offered to the original pack).
+- **FSR sharpening**: `GTX10_NETTETE=0.2` (from `off` to `1`, 0.5 by default) for a softer picture (offered to the original pack).
 
-**larp 1.3.1** (au lieu de 1.2.6 pour le pack d'origine, 1.3.0 pour la v1.0), patch GTX10 porté, avec en plus :
-- **Ombres lointaines « optimisées »** : les deux cascades lointaines des ombres du soleil redessinées une image sur trois, leurs constantes gelées avec l'atlas entre deux (8e version du gel). Ligne **F10 > Ombres lointaines**, en direct : complètes, optimisées, allégées (sans les objets mesh, l'ancien `GTX10_OMBRES=far`). Le choix fait dans F10 passe avant le lanceur.
-- **Son** : décodage XMA d'avance, décodeur en priorité haute, Opus et réverbération sur des fils à part (repris de VODKA et de la PR larp #3858), mémoire du son tenue en RAM (`LARP_AUDIO_LOCK`) : contre les grésillements quand beaucoup de sons partent.
-- **Réglages repris de VODKA, d'opex et de PR de larp encore ouvertes**, côté processeur et stabilité : listes de commandes traduites par des fils (`LARP_DEFER_LISTS`), tas de textures gardés, barrières des tuiles de l'éclairage, verrous de descripteurs répartis, cache des textures par fil, tas alimenté hors verrou, copies retenues, liaison sous un seul verrou, tampons des dessins gardés, mips regardés une fois par image, attente courte en boucle. Leur gain n'est pas prouvé sur une 1080 Ti, où la carte reste le plafond ; mesures et sources : [docs/NOTES.md](docs/NOTES.md).
-- **Densité de la foule et de la circulation** réglables en jeu (F10), nombres dénormaux ramenés à zéro (repris de VODKA).
-- **Coupés** (à l'essai, voir les notes) : envois découpés ou partis d'avance (`LARP_SPLIT_LATE`, `LARP_SUBMIT_AHEAD`), passes du traducteur de shaders (`LARP_SHADER_RAW_LOADS`, `LARP_HOST_FLOAT`, fp16) ; chaque passe demande sa propre compilation des pipelines.
+**larp 1.3.1** (instead of 1.2.6 in the original pack, 1.3.0 in v1.0), GTX10 patch ported, plus:
+- **"Optimized" far shadows**: the sun's two far shadow cascades redrawn one frame in three, their constants frozen with the atlas in between (8th version of the freeze). **F10 > Far shadows** line, live: full, optimized, light (without mesh objects, the former `GTX10_OMBRES=far`). The choice made in F10 comes before the launcher's.
+- **Sound**: XMA decoded ahead, decoder at high priority, Opus and reverb on their own threads (taken from VODKA and larp PR #3858), sound memory kept in RAM (`LARP_AUDIO_LOCK`): against crackling when many sounds start.
+- **Settings taken from VODKA, opex and larp PRs still open**, for the processor and stability: command lists translated on worker threads (`LARP_DEFER_LISTS`), empty texture heaps kept, barriers around the lighting tiles, descriptor locks spread out, per-thread texture cache, heap feed outside the lock, copies remembered, pipeline binding under one lock, draw buffers kept, mips checked once a frame, short spin before waiting. Their gain is not proven on a 1080 Ti, where the card stays the limit; measurements and sources: [docs/NOTES.md](docs/NOTES.md) (in French).
+- **Crowd and traffic density** adjustable in game (F10), denormals flushed to zero (taken from VODKA).
+- **Off** (on trial, see the notes): split or early submissions (`LARP_SPLIT_LATE`, `LARP_SUBMIT_AHEAD`), shader translator passes (`LARP_SHADER_RAW_LOADS`, `LARP_HOST_FLOAT`, fp16); each pass needs its own pipeline compilation.
 
-**meshemu** : shaders « corner » allégés (`MESHEMU_CORNER_SET=lite`), validés au rendu, faits avant chaque lancement par `bin\meshemu-corner-maj.ps1` pour les paires déjà vues.
+**meshemu**: lighter "corner" shaders (`MESHEMU_CORNER_SET=lite`), checked on screen, made before each start by `bin\meshemu-corner-maj.ps1` for the pairs already seen.
 
-**Outils de mesure** : [`outils/campagne.ps1`](outils/campagne.ps1) relance le jeu sur la même sauvegarde et la même vue, relève les images par seconde, prend une capture, et peut couper des programmes du jeu un par un. `LARP_CARD_TIMES=300` donne le temps de la carte par image et par programme.
+**Measuring tools**: [`outils/campagne.ps1`](outils/campagne.ps1) starts the game again on the same save and view, records the frame rate, takes a screenshot, and can cut the game's programs one by one. `LARP_CARD_TIMES=300` gives the card time per frame and per program.
 
-**Branche à l'essai** : [`essai-1112`](../../tree/essai-1112) : deux arrondis fp16 des shaders (écartés : voitures noires), cinq correctifs de stabilité de larp.
+**Trial branch**: [`essai-1112`](../../tree/essai-1112): two fp16 roundings for shaders (dropped: black cars), five larp stability fixes.
 
-## Réglages conseillés sur GTX 1080 Ti
+## Recommended settings on a GTX 1080 Ti
 
-Tous **allumés par défaut** par le lanceur de la v1.1 (liste et façon de les couper : [plus bas](#couper-un-réglage)). Avec le pack d'origine, ajouter à `config-gtx10.cmd` les trois lignes du tableau (son exe ne connaît pas les ombres « optimisées » : `GTX10_OMBRES=far` y donne les ombres allégées).
+All **on by default** in the v1.1 launcher (list and how to turn them off: [below](#turning-a-setting-off)). With the original pack, add the three lines of the table to `config-gtx10.cmd` (its exe does not know "optimized" shadows: `GTX10_OMBRES=far` gives light shadows there).
 
-Mesurés sur une GTX 1080 Ti, sortie 1920x1080, échelle `balanced` (0.58), même sauvegarde et même vue, 60 s par essai, références refaites tous les 4 à 5 essais (détail : [docs/NOTES.md](docs/NOTES.md), campagnes du 10 au 11/12) :
+Measured on a GTX 1080 Ti, 1920x1080 output, `balanced` scale (0.58), same save and same view, 60 s per run, references redone every 4 to 5 runs (details: [docs/NOTES.md](docs/NOTES.md), runs of 10 to 11 December):
 
-| Réglage, dans `config-gtx10.cmd` | Gain |
+| Setting, in `config-gtx10.cmd` | Gain |
 |---|---|
-| `set "GTX10_OMBRES=far"` (ombres lointaines du soleil sans les objets mesh) | +6 à +8 % |
+| `set "GTX10_OMBRES=far"` (far sun shadows without mesh objects) | +6 to +8 % |
 | `set "LARP_REFLEX=off"` | +5 % |
-| `set "LARP_ONE_QUEUE=1"` | +4 à +5 % |
-| **les trois ensemble** | **+10 %** (19,6 → 21,6 img/s) |
+| `set "LARP_ONE_QUEUE=1"` | +4 to +5 % |
+| **all three together** | **+10 %** (19.6 → 21.6 fps) |
 
-- **Échelle** : `upscaler_mode = balanced` (F10 > Picture). Plus bas, on gagne peu : la carte est limitée par le nombre d'objets dessinés plus que par les pixels. L'échelle 0.5 avec `GTX10_NETTETE=0.2` ajoute environ +12 %, pour une image plus douce.
-- **Sortie en 1280x720** : +12 %, mais l'image est nettement plus floue.
-- **Génération d'images** (F10) : plus fluide à l'œil, mais une traînée derrière la voiture quand on roule vite.
+- **Scale**: `upscaler_mode = balanced` (F10 > Picture). Lower gains little: the card is limited by the number of objects drawn more than by pixels. Scale 0.5 with `GTX10_NETTETE=0.2` adds about +12 %, with a softer picture.
+- **1280x720 output**: +12 %, but the picture is much blurrier.
+- **Frame generation** (F10): smoother to the eye, but a trail behind the car when driving fast.
 
-Mesuré **sans effet** sur cette carte : les réglages « non testés » du jeu (distances, herbe, véhicules, illumination globale…), les textures un cran plus bas, les réglages des fils du processeur, couper plus d'ombres que `far`, couper des programmes du jeu (ce qui pèse se voit à l'écran), larp 1.3.1 à 0.58. Aucun plantage sur plus de 110 lancements de mesure.
+Measured **with no effect** on this card: the game's "untested" settings (distances, grass, vehicles, global illumination…), textures one level down, processor thread settings, cutting more shadows than `far`, cutting the game's programs (whatever weighs shows on screen), larp 1.3.1 at 0.58. No crash in more than 110 measuring launches.
 
-Les ombres « optimisées », défaut de la v1.1, gardent les objets dans les ombres lointaines : à l'arrêt hors de la ville, elles vont aussi vite que `far` (mesuré sur la même vue). **En ville**, le gel ne reconnaît pas toujours l'image ; par prudence, les ombres lointaines sont alors redessinées à chaque image : pas de clignotement continu (au pire une ou deux images fausses quand il perd pied), mais pas de gain non plus, c'est le coût des ombres complètes. Pour plus d'img/s en ville : F10 > Ombres lointaines > allégées.
+"Optimized" far shadows, the v1.1 default, keep objects in the far shadows: standing still outside the city, they run as fast as `far` (measured on the same view). **In the city**, the freeze does not always recognise the frame; to be safe, the far shadows are then redrawn every frame: no continuous flicker (at worst one or two wrong frames when it loses track), but no gain either, it is the cost of full shadows. For more fps in the city: F10 > Far shadows > light.
 
-Le son qui crépite quand beaucoup de sons partent d'un coup n'est pas complètement réglé.
+Sound crackling when many sounds start at once is not fully fixed.
 
-### Couper un réglage
+### Turning a setting off
 
-Le lanceur allume les réglages du pack seulement s'ils ne sont pas déjà posés. Pour en couper un, ajouter sa ligne à `config-gtx10.cmd` (et la retirer pour revenir au défaut). Une ligne vide (`set "LARP_DEFER_LISTS="`) ne coupe rien : elle rend le défaut.
+The launcher turns the pack's settings on only if they are not set already. To turn one off, add its line to `config-gtx10.cmd` (remove it to go back to the default). An empty line (`set "LARP_DEFER_LISTS="`) turns nothing off: it gives the default back.
 
-| Réglage (défaut) | Pour le couper |
+| Setting (default) | To turn it off |
 |---|---|
-| ombres lointaines « optimisées » | `set "GTX10_OMBRES=off"` (complètes) ou `far` (allégées), ou F10 > Ombres lointaines |
-| Reflex coupé, une seule file | `set "LARP_REFLEX=on"`, `set "LARP_ONE_QUEUE=0"` |
-| shaders « corner » allégés de meshemu | `set "MESHEMU_CORNER_SET=off"` |
-| son tenu en RAM | `set "LARP_AUDIO_LOCK=0"` |
-| **listes traduites par des fils** : premier suspect si le jeu plante (combinaison neuve avec larp 1.3.1) | `set "LARP_DEFER_LISTS=0"` |
-| tas de textures gardés, barrières des tuiles | `set "LARP_KEEP_EMPTY_HEAPS=0"`, `set "LARP_TILES_BARRIER=0"` |
-| verrous répartis, cache des textures par fil, tas alimenté hors verrou | `set "LARP_DESCRIPTOR_STRIPES=0"`, `set "LARP_TEXTURE_AT_CACHE=0"`, `set "LARP_OPT_FEED_UNLOCKED=0"` |
-| copies retenues, un seul verrou, tampons gardés, mips une fois par image | `set "LARP_COPY_MEMO=0"`, `set "LARP_ONE_LOCK_BIND=0"`, `set "LARP_SCRATCH_REUSE=0"`, `set "LARP_MIPS_TRIM_ONCE=0"` |
-| attente courte en boucle (50 µs) | `set "LARP_WAIT_SPIN_US=0"` |
+| "optimized" far shadows | `set "GTX10_OMBRES=off"` (full) or `far` (light), or F10 > Far shadows |
+| Reflex off, one queue | `set "LARP_REFLEX=on"`, `set "LARP_ONE_QUEUE=0"` |
+| meshemu's lighter "corner" shaders | `set "MESHEMU_CORNER_SET=off"` |
+| sound kept in RAM | `set "LARP_AUDIO_LOCK=0"` |
+| **lists translated on worker threads**: first suspect if the game crashes (new combination with larp 1.3.1) | `set "LARP_DEFER_LISTS=0"` |
+| texture heaps kept, tile barriers | `set "LARP_KEEP_EMPTY_HEAPS=0"`, `set "LARP_TILES_BARRIER=0"` |
+| spread locks, per-thread texture cache, heap feed outside the lock | `set "LARP_DESCRIPTOR_STRIPES=0"`, `set "LARP_TEXTURE_AT_CACHE=0"`, `set "LARP_OPT_FEED_UNLOCKED=0"` |
+| copies remembered, one lock, buffers kept, mips once a frame | `set "LARP_COPY_MEMO=0"`, `set "LARP_ONE_LOCK_BIND=0"`, `set "LARP_SCRATCH_REUSE=0"`, `set "LARP_MIPS_TRIM_ONCE=0"` |
+| short spin (50 µs) | `set "LARP_WAIT_SPIN_US=0"` |
 
-Si le jeu plante alors qu'il tenait en v1.0 : couper d'abord `LARP_DEFER_LISTS`, puis les autres un par un.
+If the game crashes where it held with v1.0: turn `LARP_DEFER_LISTS` off first, then the others one by one.
 
-### FSR 4 par HelixSR (en option, à installer soi-même)
+### FSR 4 through HelixSR (optional, install it yourself)
 
-[HelixSR](https://github.com/lonewolf0622/HelixSR) fait tourner FSR 4 sur les cartes qui ne l'ont pas. Sur la 1080 Ti, il marche avec ce pack : le journal dit « tier 1 », et l'image est au moins aussi bonne qu'avec FSR 3.1 (jugée à l'œil, vitesse non mesurée). Il n'est pas dans le zip : sa licence n'autorise à redistribuer que son zip officiel complet, et sa DLL est fermée (sources non publiées), d'un auteur indépendant. À prendre seulement sur [sa page de releases](https://github.com/lonewolf0622/HelixSR/releases) (essayé avec la v3.4.1, `HelixSR-3.4.1.zip`, SHA-256 `31ab3fcee0aa385712c123c6717dc579c60aeaeff40f705dbe91753f96ac46da`). Ne lancer ni son installateur ni HelixSR Desktop : seule une DLL sert.
+[HelixSR](https://github.com/lonewolf0622/HelixSR) runs FSR 4 on cards that lack it. On the 1080 Ti it works with this pack: its log says "tier 1", and the image is at least as good as with FSR 3.1 (judged by eye, speed not measured). It is not in the zip: its license only allows redistributing its complete official zip, and its DLL is closed (no published source), from an independent author. Take it only from [its releases page](https://github.com/lonewolf0622/HelixSR/releases) (tried with v3.4.1, `HelixSR-3.4.1.zip`, SHA-256 `31ab3fcee0aa385712c123c6717dc579c60aeaeff40f705dbe91753f96ac46da`). Run neither its setup nor HelixSR Desktop: only one DLL is used.
 
-1. Dans `C:\Larp\bin\fsr\`, renommer `amd_fidelityfx_upscaler_dx12.dll` en `amd_fidelityfx_upscaler_dx12.amd.dll` (HelixSR revient à celui-ci s'il ne peut pas démarrer).
-2. Y copier `HLX-FSR4\amd_fidelityfx_upscaler_dx12.dll` du zip de HelixSR.
-3. Lancer le jeu, upscaler sur FSR (F10). `bin\fsr\HLX_FSR.log` doit dire « HLX-FSR-4 loaded » et « tier 1 ».
+1. In `C:\Larp\bin\fsr\`, rename `amd_fidelityfx_upscaler_dx12.dll` to `amd_fidelityfx_upscaler_dx12.amd.dll` (HelixSR falls back to it if it cannot start).
+2. Copy `HLX-FSR4\amd_fidelityfx_upscaler_dx12.dll` from the HelixSR zip there.
+3. Start the game with the upscaler on FSR (F10). `bin\fsr\HLX_FSR.log` must say "HLX-FSR-4 loaded" and "tier 1".
 
-Retour à FSR 3.1 : supprimer le fichier de HelixSR et renommer `.amd.dll` en `.dll`.
+Back to FSR 3.1: delete the HelixSR file and rename `.amd.dll` back to `.dll`.
 
 ---
 
-## Sécurité
+## Security
 
 > [!CAUTION]
-> Télécharge ce paquet uniquement depuis les [Releases de ce fork](../../releases), le pack d'origine depuis [les siennes](https://github.com/cicicitroen/pascal-gtx10/releases), et larp depuis [ses releases](https://github.com/larpcity/larp/releases). Vérifie les SHA-256 indiqués dans la release.
+> Download this package only from this fork's [Releases](../../releases), the original pack from [its own](https://github.com/cicicitroen/pascal-gtx10/releases), and larp from [its releases](https://github.com/larpcity/larp/releases). Check the SHA-256 listed in the release.
 >
-> **N'exécute rien qui vienne d'une autre personne** si tu ne sais pas exactement ce que ça fait : scripts (`.ps1`, `.cmd`, `.bat`), `.exe`, `.dll` ou zips proposés dans une *Pull Request*, une *Issue*, un commentaire, un autre fork, Discord ou ailleurs, même s'ils disent « corriger » le pack.
+> **Do not run anything that comes from someone else** unless you know exactly what it does: scripts (`.ps1`, `.cmd`, `.bat`), `.exe`, `.dll` or zips offered in a *Pull Request*, an *Issue*, a comment, another fork, Discord or anywhere else, even if they claim to "fix" the pack.
 
-## Cartes
+## Cards
 
-Ce fork est mesuré sur une **GTX 1080 Ti** : **20 à 22 img/s** en ville, sortie 1920x1080, échelle `balanced`, réglages conseillés allumés. Le reste du tableau vient du [pack d'origine](https://github.com/cicicitroen/pascal-gtx10), avec sa version de larp.
+This fork is measured on a **GTX 1080 Ti**: **20–22 fps** in town, 1920x1080 output, `balanced` scale, recommended settings on. The rest of the table comes from the [original pack](https://github.com/cicicitroen/pascal-gtx10), with its larp version.
 
-| Carte | État |
+| Card | Status |
 |---|---|
-| GTX 1080 8 Go | testée par le pack d'origine : 15 à 22 img/s en rendu 0.4 |
-| GTX 1080 Ti | **ce fork** : 20 à 22 img/s mesurés ; 22 à 30 img/s chez des joueurs du pack d'origine (son issue #3) |
-| GTX 1070 Ti | rendu correct à 15–23 img/s, mais plantage du pilote (`DEVICE_HUNG`) après 9 à 20 min chez un joueur (pack d'origine, issue #4) |
-| GTX 1070, Quadro P3000/P4000 et autres Pascal 6 Go et plus | pas testées : devrait marcher en théorie, sans garantie |
-| GTX 1060 6 Go | pas testée : peu probable (mémoire vidéo juste, image très lente) |
-| GTX 1060 3 Go, 1050 Ti, 1050 | ne marchera pas : le jeu occupe environ 5 Go de mémoire vidéo |
+| GTX 1080 8 GB | tested by the original pack: 15-22 fps at render scale 0.4 |
+| GTX 1080 Ti | **this fork**: 20-22 fps measured; 22-30 fps for players of the original pack (its issue #3) |
+| GTX 1070 Ti | renders correctly at 15-23 fps, but a driver crash (`DEVICE_HUNG`) after 9-20 min for one player (original pack, issue #4) |
+| GTX 1070, Quadro P3000/P4000 and other Pascal cards with 6 GB or more | not tested: should work in theory, no guarantee |
+| GTX 1060 6 GB | not tested: unlikely (video memory too tight, very slow) |
+| GTX 1060 3 GB, 1050 Ti, 1050 | will not work: the game uses about 5 GB of video memory |
 
-> Rien du jeu n'est fourni ni modifié. Les pipelines (shaders compilés) ne sont pas partagés : ce sont des dérivés du jeu, propres à chaque carte et pilote. larp les compile au premier lancement.
+> No game files are shipped or modified. Pipeline caches (compiled shaders) are not shared: they are derived from the game and specific to each card and driver. larp builds them on first launch.
 
-## Prérequis
+## Requirements
 
-- Windows 10 ou 11, 64 bits.
-- Une GTX 10 (voir le tableau), avec un pilote NVIDIA récent.
-- Processeur avec **AVX2** (exigé par le patch mesh, `d3d12.dll`).
-- Mémoire vive : le pack d'origine est testé avec 32 Go.
-- Environ **8 Go libres** sur le disque de `C:\Larp` : larp et le pack (~0,5 Go), plus les pipelines compilés, qui grossissent en jouant (5 Go après plusieurs jours de jeu).
-- Le jeu, **d'origine** (l'exe que larp connaît, voir plus bas).
-- Rien d'autre à installer : les DLL Visual C++ sont dans le zip de larp.
+- Windows 10 or 11, 64-bit.
+- A GTX 10 card (see the table), with a recent NVIDIA driver.
+- A CPU with **AVX2** (required by the mesh patch, `d3d12.dll`).
+- RAM: the original pack is tested with 32 GB.
+- About **8 GB free** on the drive holding `C:\Larp`: larp and the pack (~0.5 GB), plus the compiled pipelines, which grow as you play (5 GB after several days of play).
+- The game, **original** (the exe larp knows, see below).
+- Nothing else to install: the Visual C++ DLLs are in larp's zip.
 
-## Installer pas à pas
+## Install step by step
 
-1. Télécharger `larp-v1.3.1-windows-FULL.zip` dans la [release v1.3.1 de larp](https://github.com/larpcity/larp/releases/tag/v1.3.1) (la version Windows NVIDIA) et l'extraire dans `C:\` (le zip contient déjà un dossier `Larp` → `C:\Larp`). Un SSD de préférence ; un autre lecteur que `C:` marche aussi (`D:\Larp`...).
-2. Télécharger le paquet `GTX10-pack-v1.1.zip` dans les [**Releases de ce fork**](../../releases) et l'extraire **dans `C:\Larp`** (remplacer les fichiers : `bin\larp.exe`, `bin\d3d12.dll` et `bin\shader-replace` sont remplacés). Chaque paquet ne va qu'avec la version de larp indiquée dans sa release : la v1.1 avec larp 1.3.1, la v1.0 avec larp 1.3.0.
-3. Lancer **`Jouer-GTX10.cmd`**. Au premier lancement :
-   - langue : **F**rançais (défaut) ou **E**nglish ;
-   - dossier du jeu (celui qui contient `game_scarlett_master.exe`) : **ouvre-le dans l'Explorateur et fais-le glisser dans la fenêtre noire**, puis Entrée ;
-   - ce jeu doit être **d'origine**, pas modifié par AMRIATO : son lanceur change `game_scarlett_master.exe` (il laisse l'original en `.stock` à côté) et larp refuse alors de le lancer. Si tu utilises AMRIATO, garde une copie du jeu à part pour larp ;
-   - clavier : **A**ZERTY (défaut en français) ou **Q**WERTY (défaut en anglais) ;
-   - commandes : **C**lavier-souris (défaut) ou **M**anette : avec la manette, ses boutons s'affichent à l'écran au lieu des touches du clavier.
+1. Download `larp-v1.3.1-windows-FULL.zip` from the [larp v1.3.1 release](https://github.com/larpcity/larp/releases/tag/v1.3.1) (the Windows NVIDIA one) and extract it to `C:\` (the zip already holds a `Larp` folder → `C:\Larp`). An SSD preferably; a drive other than `C:` works too (`D:\Larp`...).
+2. Download the package `GTX10-pack-v1.1.zip` from [**this fork's Releases**](../../releases) and extract it **into `C:\Larp`** (replace files: `bin\larp.exe`, `bin\d3d12.dll` and `bin\shader-replace` are replaced). Each package only goes with the larp version named in its release: v1.1 with larp 1.3.1, v1.0 with larp 1.3.0.
+3. Run **`Jouer-GTX10.cmd`**. First run asks for:
+   - language: **F**rench (default) or **E**nglish;
+   - the game folder (the one with `game_scarlett_master.exe`): **open it in File Explorer and drag it into the black window**, then press Enter;
+   - this game must be **original**, not modified by AMRIATO: its launcher changes `game_scarlett_master.exe` (it leaves the original as `.stock` next to it) and larp then refuses to run it. If you use AMRIATO, keep a separate copy of the game for larp;
+   - keyboard: **A**ZERTY (default in French) or **Q**WERTY (default in English);
+   - controls: **K**eyboard and mouse (default) or **G**amepad: with the gamepad, its buttons are shown on screen instead of keyboard keys.
 
-   Réponses gardées dans `config-gtx10.cmd` (le supprimer pour reposer les questions).
-4. Premier lancement : larp compile environ 60 000 pipelines pour ta carte (compteur en haut de l'écran ; **de 30 min à 2 h 30**, une seule fois, puis après chaque mise à jour du pilote), puis écran « Sélecteur de profil » → Entrée. Les gels en jeu disparaissent une fois les décors vus.
-   Pendant cette attente, 6 threads compilent ; en jeu, 2 seulement (au-delà, le pilote a planté). Si le premier lancement plante, mettre `GTX10_THREADS_MENU=2` dans `config-gtx10.cmd` et relancer : ce qui est déjà compilé est gardé.
+   Answers are kept in `config-gtx10.cmd` (delete it to be asked again).
+4. First launch: larp compiles about 60,000 pipelines for your card (counter at the top of the screen; **30 min to 2.5 hours**, once, and again after a driver update); then press Enter on the profile screen. In-game hitches go away once the scenery has been seen.
+   During that wait 6 threads compile; in game only 2 (more crashed the driver). If the first launch crashes, set `GTX10_THREADS_MENU=2` in `config-gtx10.cmd` and run again: what is already compiled is kept.
 
-### Mettre à jour depuis la v1.0
+### Updating from v1.0
 
-Même marche à suivre depuis le pack d'origine.
+The same steps work from the original pack.
 
-1. Jeu fermé, renommer l'ancien dossier : `C:\Larp` → `C:\Larp-old`.
-2. Refaire les étapes 1 et 2 avec les nouveaux zips (larp 1.3.1, puis le paquet v1.1).
-3. Recopier de `C:\Larp-old` dans `C:\Larp` : `data\` (sauvegardes et réglages), `cache\` (la liste des pipelines déjà vus), `config-gtx10.cmd` et `ambient-live.txt`. Facultatif : `bin\meshemu\dump` et `bin\meshemu\cache`, pour que meshemu ne refasse pas ses conversions.
-4. Dans `config-gtx10.cmd`, retirer `set "GTX10_OMBRES=far"` si tu l'avais ajouté (conseillé avec la v1.0) : sinon tu restes en ombres allégées. `LARP_REFLEX=off` et `LARP_ONE_QUEUE=1` peuvent rester. Si `LARP_D3D12_DEBUG=1` traîne, le retirer : il coûte des img/s.
-5. Lancer `Jouer-GTX10.cmd`.
+1. With the game closed, rename the old folder: `C:\Larp` → `C:\Larp-old`.
+2. Do steps 1 and 2 again with the new zips (larp 1.3.1, then the v1.1 package).
+3. Copy from `C:\Larp-old` into `C:\Larp`: `data\` (saves and settings), `cache\` (the list of pipelines already seen), `config-gtx10.cmd` and `ambient-live.txt`. Optional: `bin\meshemu\dump` and `bin\meshemu\cache`, so meshemu does not redo its conversions.
+4. In `config-gtx10.cmd`, remove `set "GTX10_OMBRES=far"` if you added it (recommended with v1.0): otherwise you stay on light shadows. `LARP_REFLEX=off` and `LARP_ONE_QUEUE=1` can stay. If `LARP_D3D12_DEBUG=1` is still there, remove it: it costs fps.
+5. Run `Jouer-GTX10.cmd`.
 
-À savoir :
-- **Le 1er lancement retraduit tout** : larp 1.3.1 a changé le format de son cache, chaque pipeline est traduit et compilé de nouveau. C'est aussi long qu'un tout premier lancement, parfois plus : laisse faire. `Jouer-GTX10.cmd precompile` le fait sans entrer en jeu, puis quitte.
-- **Si chaque démarrage reste lent** (des minutes de compteur à chaque fois, pas seulement le premier) : le cache de shaders du pilote NVIDIA est plein (8 Go) et ne garde plus ceux de larp, qui sont alors recompilés à chaque démarrage. Jeu fermé : **Panneau de configuration NVIDIA > Paramètres 3D > Gérer les paramètres 3D > onglet Paramètres globaux > Taille du cache du shader** : **100 Go** ou **Illimitée**, puis Appliquer. Le démarrage suivant est encore long, les autres ne le sont plus.
-- Le choix fait dans F10 > Ombres lointaines est gardé dans `data\` et passe avant le lanceur ; F10 > « défaut » rend la main au lanceur.
+Good to know:
+- **The first start translates everything again**: larp 1.3.1 changed its cache format, every pipeline is translated and compiled again. It takes as long as a very first start, sometimes longer: leave it alone. `Jouer-GTX10.cmd precompile` does it without entering the game, then quits.
+- **If every start stays slow** (minutes of counter every time, not only the first): the NVIDIA driver's shader cache is full (8 GB) and no longer keeps larp's, which are then compiled again at every start. With the game closed: **NVIDIA Control Panel > 3D Settings > Manage 3D settings > Global Settings tab > Shader Cache Size**: **100 GB** or **Unlimited**, then Apply. The next start is still long, the ones after are not.
+- The choice made in F10 > Far shadows is kept in `data\` and comes before the launcher's; F10 > "default" gives the hand back to the launcher.
 
-**Manette** : répondre **M** à la question « Commandes » ; déjà configuré, mettre `set "GTX10_MANETTE=1"` dans `config-gtx10.cmd` (la ligne manque dans les configurations faites avant : l'ajouter). Les boutons de la manette s'affichent alors à l'écran (Xbox, ou PlayStation avec `SDL3.dll`) ; le clavier marche toujours. Manette PlayStation (DualShock 4 / DualSense) : ajouter `SDL3.dll` ([SDL 3](https://github.com/libsdl-org/SDL/releases), licence zlib) dans `bin\`. Manette Xbox : rien d'autre à faire.
+**Gamepad**: answer **G** to the "Controls" question; already set up, put `set "GTX10_MANETTE=1"` in `config-gtx10.cmd` (setups made before lack the line: add it). The pad's buttons are then shown on screen (Xbox, or PlayStation with `SDL3.dll`); the keyboard still works. PlayStation pads (DualShock 4 / DualSense): add `SDL3.dll` ([SDL 3](https://github.com/libsdl-org/SDL/releases), zlib license) to `bin\`. Xbox pads: nothing else to do.
 
-**En jeu** : `F10` menu de larp (puis `F6` pour rendre la souris au jeu), `F9` panneau de performance. La lumière se règle sans relancer dans `ambient-live.txt` : voir [docs/REGLAGES.md](docs/REGLAGES.md).
+**In game**: `F10` larp menu (then `F6` to give the mouse back to the game), `F9` performance panel. Lighting is tuned live in `ambient-live.txt` (see [docs/REGLAGES.md](docs/REGLAGES.md), French).
 
-### Touches (profil clavier + souris)
+### Keys (keyboard + mouse profile)
 
-| Action | AZERTY | QWERTY |
+| Action | QWERTY | AZERTY |
 |---|---|---|
-| Se déplacer | Z Q S D | W A S D |
-| Viser / tirer | clic droit (ou W) / clic gauche | clic droit (ou Z) / clic gauche |
-| Sauter / escalader | Maj | Maj |
-| Courir | Ctrl | Ctrl |
-| Mêlée | Espace | Espace |
-| S'accroupir | R | R |
-| Couverture | A | Q |
-| Monter / ouvrir | F | F |
-| Klaxon / phares | G / H | G / H |
+| Move | W A S D | Z Q S D |
+| Aim / shoot | right click (or Z) / left click | right click (or W) / left click |
+| Jump / climb | Shift | Shift |
+| Sprint | Ctrl | Ctrl |
+| Melee | Space | Space |
+| Crouch | R | R |
+| Cover | Q | A |
+| Enter / open | F | F |
+| Horn / lights | G / H | G / H |
 
-Modifiables dans `controls-azerty.ini` / `controls-qwerty.ini` ou en jeu (F10 > Controls).
+Change them in `controls-qwerty.ini` / `controls-azerty.ini` or in game (F10 > Controls).
 
-## Ce que fait le pack
+## Build
 
-| Fichier | Rôle |
-|---|---|
-| `bin\larp.exe` | larp 1.3.1 + patch GTX10 + ajouts de ce fork (sources : [`larp/`](larp)) |
-| `bin\shader-replace\` | shaders de remplacement de larp compilés avec le patch (ceux du zip larp d'origine ne vont qu'avec son exe) |
-| `bin\d3d12.dll`, `bin\meshemu\` | patch mesh shaders (sources : [`meshemu/`](meshemu)) ; `bin\meshemu-corner-maj.ps1` fait avant chaque lancement les shaders « corner » des paires déjà vues, et leur version allégée |
-| `bin\fsr\` | AMD FSR 3.1 à la place du FSR4 du jeu (image noire sinon) |
-| `Jouer-GTX10.cmd` | lanceur : carte, clavier, langue, manette, programmes écartés, réglages du pack allumés (chacun avec la ligne qui le coupe) |
-| `settings-gtx10.ini` | réglages graphiques conseillés, posés au premier lancement |
-| `ambient-live-defaut.txt` | réglages de lumière validés |
+See [docs/COMPILER.md](docs/COMPILER.md) (French): Rust + VS Build Tools + Windows SDK, then `outils\compiler-larp.ps1` and `outils\compiler-meshemu.ps1`.
 
-Détail des mesures, défauts connus et plantages : [docs/NOTES.md](docs/NOTES.md).
+## Improving the pack with Claude
 
-## Compiler soi-même
+[CLAUDE.md](CLAUDE.md) (French) describes the method (live tuning, A/B benches on a fixed view, captures, safety rules). With Claude Code: clone, open the folder, and describe what looks wrong in the game.
 
-Voir [docs/COMPILER.md](docs/COMPILER.md). En bref : Rust + VS Build Tools + Windows SDK, puis `outils\compiler-larp.ps1` et `outils\compiler-meshemu.ps1`.
+## Licenses
 
-## Faire évoluer le pack avec Claude
-
-[CLAUDE.md](CLAUDE.md) décrit la méthode suivie (réglages en direct, bancs A/B sur vue fixe, captures, règles de sécurité). Avec Claude Code : cloner, ouvrir le dossier, et décrire ce qui ne va pas dans le jeu.
-
-## Licences
-
-larp et meshemu : GPL-3.0 ([larp/LICENSE](larp/LICENSE), [meshemu/LICENSE](meshemu/LICENSE)). Le pack (lanceur, scripts, docs) : GPL-3.0 aussi. FSR 3.1 : licence AMD. Projets dont on a repris des idées ou du code : larp, VIctory-Hydra (lumière de substitution), AMRIATO (liste des programmes mesh écartés), meshemu (JamieTheAnything), darner-nomesh-patch (option des ombres lointaines, GPL-3.0). Ce fork reprend aussi des réglages et correctifs de VODKA, d'opex, de ReVIctory et de PR de larp : sources dans [docs/NOTES.md](docs/NOTES.md).
+larp and meshemu: GPL-3.0 ([larp/LICENSE](larp/LICENSE), [meshemu/LICENSE](meshemu/LICENSE)). The pack (launcher, scripts, docs): GPL-3.0 too. FSR 3.1: AMD license. Projects we took ideas or code from: larp, VIctory-Hydra (light stand-in), AMRIATO (list of left-out mesh programs), meshemu (JamieTheAnything), darner-nomesh-patch (far shadows option, GPL-3.0). This fork also takes settings and fixes from VODKA, opex, ReVIctory and larp PRs: sources in [docs/NOTES.md](docs/NOTES.md).

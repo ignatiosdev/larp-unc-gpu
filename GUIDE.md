@@ -9,7 +9,7 @@ Tu avais déjà la v1.0 ? Va directement à [Mettre à jour depuis la v1.0](#met
 ## Ce qu'il te faut
 
 - Windows 10 ou 11.
-- Une carte NVIDIA **GTX 1080 Ti** : c'est celle sur laquelle ce pack est mesuré. Une 1080 ou une 1070 devrait marcher, sans garantie. Une 1050 ou une 1060 3 Go ne marchera pas (voir le tableau du [README](README.md#cartes)).
+- Une carte NVIDIA **GTX 1080 Ti** : c'est celle sur laquelle ce pack est mesuré. Une 1080 ou une 1070 devrait marcher, sans garantie. Une 1050 ou une 1060 3 Go ne marchera pas (voir le tableau du [README](README.fr.md#cartes)).
 - Le pilote NVIDIA à jour.
 - Ton jeu, déjà installé : un dossier qui contient le fichier `game_scarlett_master.exe`, **non modifié**. Le lanceur d'AMRIATO modifie ce fichier (il y a alors un `game_scarlett_master.exe.stock` à côté) : larp refusera ce dossier. Si tu utilises AMRIATO, garde une copie du jeu à part, jamais lancée avec AMRIATO.
 - **10 Go libres** sur le disque C:.
@@ -97,7 +97,7 @@ En ville, les ombres « optimisées » sont parfois redessinées à chaque image
 | `F6` | après `F10` : rend la souris au jeu |
 | `F9` | affiche ou cache le compteur d'images par seconde |
 
-Les touches du jeu (se déplacer, viser...) sont dans le [README](README.md#touches-profil-clavier--souris).
+Les touches du jeu (se déplacer, viser...) sont dans le [README](README.fr.md#touches-profil-clavier--souris).
 
 ## Si ça ne marche pas
 
@@ -114,7 +114,7 @@ Les touches du jeu (se déplacer, viser...) sont dans le [README](README.md#touc
   2. à gauche, **Paramètres 3D** → **Gérer les paramètres 3D**, onglet **Paramètres globaux** ;
   3. **Taille du cache du shader** : choisis **100 Go** (ou **Illimitée**), puis **Appliquer**.
   Le démarrage suivant est encore long, les autres ne le sont plus.
-- **Le jeu plante alors qu'il tenait avec la v1.0** : ajoute la ligne `set "LARP_DEFER_LISTS=0"` à la fin de `C:\Larp\config-gtx10.cmd` et relance. C'est le réglage le plus neuf du pack ; les autres se coupent de la même façon (liste dans le [README](README.md#couper-un-réglage)). Dis-le dans une *Issue*.
+- **Le jeu plante alors qu'il tenait avec la v1.0** : ajoute la ligne `set "LARP_DEFER_LISTS=0"` à la fin de `C:\Larp\config-gtx10.cmd` et relance. C'est le réglage le plus neuf du pack ; les autres se coupent de la même façon (liste dans le [README](README.fr.md#couper-un-réglage)). Dis-le dans une *Issue*.
 - **Ton antivirus bloque `larp.exe` ou `d3d12.dll`** : larp se greffe sur le jeu, ce que certains antivirus n'aiment pas. Si tu as bien pris les fichiers sur les deux pages de l'étape 1, autorise le dossier `C:\Larp` dans ton antivirus.
 - **Le jeu plante après quelques minutes (`DEVICE_HUNG`, `0x887A0006`)** : relance. Si ça revient, ouvre une fenêtre de commande dans `C:\Larp`, lance `Jouer-GTX10.cmd dred` (plus lent, mais le log nomme ce qui a planté) et joins ce log dans une *Issue*.
 - **Tu as mis à jour le pilote NVIDIA** : le compteur revient au lancement suivant. C'est normal.

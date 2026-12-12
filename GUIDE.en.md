@@ -9,7 +9,7 @@ Already had v1.0? Go straight to [Updating from v1.0](#updating-from-v10).
 ## What you need
 
 - Windows 10 or 11.
-- An NVIDIA **GTX 1080 Ti** card: the one this pack is measured on. A 1080 or 1070 should work, with no guarantee. A 1050 or a 1060 3 GB will not work (see the table in the [README](README.en.md#cards)).
+- An NVIDIA **GTX 1080 Ti** card: the one this pack is measured on. A 1080 or 1070 should work, with no guarantee. A 1050 or a 1060 3 GB will not work (see the table in the [README](README.md#cards)).
 - An up-to-date NVIDIA driver.
 - Your game, already installed: a folder that contains the file `game_scarlett_master.exe`, **unmodified**. AMRIATO's launcher modifies this file (there is then a `game_scarlett_master.exe.stock` next to it): larp will refuse that folder. If you use AMRIATO, keep a separate copy of the game that AMRIATO never ran.
 - **10 GB free** on drive C:.
@@ -97,7 +97,7 @@ In the city, "optimized" shadows are sometimes redrawn every frame, to be safe: 
 | `F6` | after `F10`: gives the mouse back to the game |
 | `F9` | shows or hides the frames-per-second counter |
 
-The game keys (move, aim...) are in the [README](README.en.md#keys-keyboard--mouse-profile).
+The game keys (move, aim...) are in the [README](README.md#keys-keyboard--mouse-profile).
 
 ## If it does not work
 
@@ -114,7 +114,7 @@ The game keys (move, aim...) are in the [README](README.en.md#keys-keyboard--mou
   2. on the left, **3D Settings** → **Manage 3D settings**, **Global Settings** tab;
   3. **Shader Cache Size**: pick **100 GB** (or **Unlimited**), then **Apply**.
   The next start is still long, the ones after are not.
-- **The game crashes where it held with v1.0**: add the line `set "LARP_DEFER_LISTS=0"` at the end of `C:\Larp\config-gtx10.cmd` and run again. It is the pack's newest setting; the others are turned off the same way (list in the [README](README.en.md#turning-a-setting-off)). Say so in an *Issue*.
+- **The game crashes where it held with v1.0**: add the line `set "LARP_DEFER_LISTS=0"` at the end of `C:\Larp\config-gtx10.cmd` and run again. It is the pack's newest setting; the others are turned off the same way (list in the [README](README.md#turning-a-setting-off)). Say so in an *Issue*.
 - **Your antivirus blocks `larp.exe` or `d3d12.dll`**: larp hooks into the game, which some antivirus programs dislike. If you took the files from the two pages in step 1, allow the `C:\Larp` folder in your antivirus.
 - **The game crashes after a few minutes (`DEVICE_HUNG`, `0x887A0006`)**: start it again. If it comes back, open a command window in `C:\Larp`, run `Jouer-GTX10.cmd dred` (slower, but the log names what crashed) and attach that log to an *Issue*.
 - **You updated the NVIDIA driver**: the counter comes back on the next launch. That is normal.
